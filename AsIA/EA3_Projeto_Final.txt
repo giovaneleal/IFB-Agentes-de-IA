@@ -48,7 +48,7 @@ Descrição: Solução completa de Agente de IA para orientação em primeiros
 
 - Aplicação Consumidora (Frontend Web - Chat):
 
-  https://giovaneleal.github.io/IFB-Agentes-de-IA/
+  https://giovaneleal.github.io/IFB-Agentes-de-IA/AsIA
 
 
 
