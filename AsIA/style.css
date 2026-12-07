@@ -25,5 +25,10 @@ body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #f6f6f
 .entrada button { width: 80px; border: 0; background: #c62828; color: #fff; font-size: 20px; border-radius: 0 8px 8px 0; cursor: pointer; }
 .entrada button:disabled { background: #999; cursor: wait; }
 .nova { margin: 8px 0; background: none; border: 0; color: #8e0000; text-decoration: underline; cursor: pointer; }
+.acoes { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+.btn-loc { background: #fff; border: 1px solid #8e0000; color: #8e0000; border-radius: 16px; padding: 5px 12px; font-size: 13px; cursor: pointer; }
+.btn-loc.ativa { background: #e8f5e9; border-color: #2e7d32; color: #1b5e20; font-weight: 600; }
+.despacho { background: #fff8e1; border-left: 4px solid #c62828; align-self: stretch; max-width: 100%; border-radius: 8px; font-size: 13px; }
+.despacho strong { color: #8e0000; }
 footer { text-align: center; font-size: 12px; color: #777; padding: 20px 16px; }
 @media (max-width: 480px) { .topo h1 { font-size: 32px; } .mensagens { height: 55vh; } }

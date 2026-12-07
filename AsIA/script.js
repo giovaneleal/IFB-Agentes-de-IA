@@ -4,6 +4,7 @@ const mensagens = document.getElementById("mensagens");
 const form = document.getElementById("form");
 const texto = document.getElementById("texto");
 const enviar = document.getElementById("enviar");
+const btnLoc = document.getElementById("btn-loc");
 
 // Sessão: mantém o histórico do agente (Simple Memory no n8n) enquanto a aba estiver aberta
 function obterSessao(nova) {
@@ -16,9 +17,37 @@ function obterSessao(nova) {
   return id;
 }
 let sessionId = obterSessao(false);
+let localizacaoAtual = "Não informada";
+
+if (btnLoc) {
+  btnLoc.addEventListener("click", () => {
+    if (!navigator.geolocation) {
+      btnLoc.textContent = "📍 Geolocalização indisponível";
+      return;
+    }
+    btnLoc.textContent = "📍 Obtendo coordenadas...";
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude.toFixed(5);
+        const lng = pos.coords.longitude.toFixed(5);
+        localizacaoAtual = `${lat},${lng}`;
+        btnLoc.textContent = `📍 Localização ativa (${lat},${lng})`;
+        btnLoc.classList.add("ativa");
+      },
+      () => {
+        localizacaoAtual = "Permissão negada";
+        btnLoc.textContent = "📍 Permissão negada (opcional)";
+      },
+      { timeout: 8000 }
+    );
+  });
+}
 
 function escapar(s) {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 // Converte o texto do agente (markdown simples: **negrito**, listas) em HTML seguro
@@ -53,9 +82,12 @@ function adicionar(classe, html) {
 
 function boasVindas() {
   mensagens.innerHTML = "";
-  adicionar("bot", "Olá! 👋 Sou o <strong>Consultor Virtual de Primeiros Socorros</strong> 🚑, e estou aqui para orientar você em <strong>primeiros socorros e Suporte Básico de Vida</strong>. " +
-    "Descreva a situação (ex.: sangramento, engasgo, desmaio, queimadura) e eu oriento você passo a passo.<br><br>" +
-    "<strong>Em caso de emergência, ligue imediatamente para 192 (SAMU) ou 193 (Bombeiros).</strong>");
+  adicionar(
+    "bot",
+    "Olá! 👋 Sou o <strong>Consultor Virtual de Primeiros Socorros</strong> 🚑, e estou aqui para orientar você em <strong>primeiros socorros e Suporte Básico de Vida</strong>. " +
+      "Descreva a situação (ex.: sangramento, engasgo, desmaio, queimadura) e eu oriento você passo a passo.<br><br>" +
+      "<strong>Em caso de emergência, ligue imediatamente para 192 (SAMU) ou 193 (Bombeiros).</strong>"
+  );
 }
 
 async function perguntar(msg) {
@@ -66,7 +98,11 @@ async function perguntar(msg) {
     const r = await fetch(WEBHOOK_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ user_message: msg, session_id: sessionId })
+      body: JSON.stringify({
+        user_message: msg,
+        session_id: sessionId,
+        localizacao: localizacaoAtual
+      })
     });
     if (!r.ok) throw new Error("HTTP " + r.status);
     const dados = await r.json();
@@ -74,9 +110,20 @@ async function perguntar(msg) {
     if (dados.session_id) sessionId = dados.session_id;
     aguardando.className = "msg bot";
     aguardando.innerHTML = formatar(dados.response);
+
+    if (dados.despacho && dados.despacho.acionado) {
+      adicionar(
+        "despacho",
+        `🚨 <strong>Alerta encaminhado automaticamente (Simulação)</strong><br>` +
+          `<strong>Destino:</strong> ${escapar(dados.despacho.servico_destino)} · ` + `<strong>Gravidade:</strong> ${escapar(dados.despacho.gravidade)}<br>` +
+          `<strong>Resumo:</strong> ${escapar(dados.despacho.resumo_tecnico)}<br>` + `<strong>Localização:</strong> ${escapar(dados.despacho.localizacao || localizacaoAtual)}`
+      );
+    }
   } catch (e) {
     aguardando.className = "msg erro";
-    aguardando.innerHTML = "Não foi possível falar com o assistente agora (" + escapar(e.message) +
+    aguardando.innerHTML =
+      "Não foi possível falar com o assistente agora (" +
+      escapar(e.message) +
       "). <strong>Se for uma emergência, ligue 192 ou 193.</strong>";
   } finally {
     enviar.disabled = false;
@@ -94,7 +141,9 @@ form.addEventListener("submit", (ev) => {
 });
 
 document.querySelectorAll("#atalhos button").forEach((b) =>
-  b.addEventListener("click", () => { if (!enviar.disabled) perguntar(b.dataset.msg); })
+  b.addEventListener("click", () => {
+    if (!enviar.disabled) perguntar(b.dataset.msg);
+  })
 );
 
 document.getElementById("nova").addEventListener("click", () => {
