@@ -10,8 +10,8 @@
       "type": "@n8n/n8n-nodes-langchain.chatTrigger",
       "typeVersion": 1.1,
       "position": [
-        -940,
-        -740
+        -1060,
+        -800
       ],
       "id": "15c00599-7d2b-48e9-82cb-9a311f221c96",
       "name": "When chat message received",
@@ -293,8 +293,8 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        -960,
-        -320
+        -1100,
+        -580
       ],
       "id": "9562ad10-48db-4d6c-a09e-2b537171ed02",
       "name": "Webhook",
@@ -329,8 +329,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -700,
-        -320
+        -720,
+        -580
       ],
       "id": "5fd7e8b2-57c7-4c5a-bf18-2e41142fc129",
       "name": "Edit Fields"
@@ -448,8 +448,8 @@
       "type": "n8n-nodes-base.telegramTrigger",
       "typeVersion": 1.2,
       "position": [
-        -940,
-        -540
+        -1100,
+        -340
       ],
       "id": "ff673a6f-e96d-4f75-9dbd-4a5d3e52d4d6",
       "name": "Telegram Trigger",
@@ -459,20 +459,19 @@
           "id": "tA3seqaP7acjCNL6",
           "name": "Telegram account 10"
         }
-      },
-      "disabled": true
+      }
     },
     {
       "parameters": {
         "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
-        "text": "={{ $json.output }}",
+        "text": "={{ $json.response + ($json.despacho?.acionado ? '\\n\\n🚨 ALERTA ENCAMINHADO (SIMULAÇÃO)\\nDestino: ' + $json.despacho.servico_destino + ' | Gravidade: ' + $json.despacho.gravidade : '') }}",
         "additionalFields": {}
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        -660,
-        -740
+        -640,
+        -340
       ],
       "id": "b7d5fea7-c5ae-41d6-a3a1-14773c7e01ba",
       "name": "Telegram",
@@ -482,24 +481,39 @@
           "id": "tA3seqaP7acjCNL6",
           "name": "Telegram account 10"
         }
-      },
-      "disabled": true
+      }
     },
     {
       "parameters": {
-        "mode": "raw",
-        "jsonOutput": "={\n\"sessionId\": \n\"{{$json[\"message\"][\"from\"][\"id\"]}}\",\n\"action\": \"sendMessage\",\n\"chatInput\": \"O usuário {{$json[\"message\"][\"from\"][\"first_name\"]}} mandou a seguinte mensagem:  {{$json[\"message\"][\"text\"]}}\"\n} ",
+        "method": "POST",
+        "url": "https://n8n.incluc0de.com.br/webhook/e016cd76-6d17-42e2-856b-e54911d36482",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "user_message",
+              "value": "={{ $json.message?.text || ($json.message?.location ? 'Enviei minha localização.' : 'Preciso de ajuda') }}"
+            },
+            {
+              "name": "session_id",
+              "value": "={{ 'tg-' + $json.message.chat.id }}"
+            },
+            {
+              "name": "localizacao",
+              "value": "={{ $json.message?.location ? ($json.message.location.latitude + ', ' + $json.message.location.longitude) : 'Não informada' }}"
+            }
+          ]
+        },
         "options": {}
       },
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
-        -660,
-        -560
+        -860,
+        -340
       ],
-      "id": "539d9777-ae32-4e00-9da4-9dc5baa769f4",
-      "name": "Edit Fields2",
-      "disabled": true
+      "id": "9eddc71b-0d8f-4346-a27c-8bb5716384ee",
+      "name": "HTTP Request1"
     }
   ],
   "pinData": {},
@@ -695,16 +709,22 @@
       "main": [
         [
           {
-            "node": "Edit Fields2",
+            "node": "HTTP Request1",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Edit Fields2": {
+    "HTTP Request1": {
       "main": [
-        []
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },
@@ -712,7 +732,7 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "46253184-78d3-4fdd-8248-062f6f3939de",
+  "versionId": "68c757fd-985e-41ee-ad95-34c259b7ad0d",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "2ef09b3ff7c0d13f07784f5a16ad0714adec809b2e8496f0ab7a6deb36f32a14"
