@@ -10,13 +10,77 @@
       "type": "@n8n/n8n-nodes-langchain.chatTrigger",
       "typeVersion": 1.1,
       "position": [
-        -1060,
-        -800
+        -940,
+        3500
       ],
       "id": "15c00599-7d2b-48e9-82cb-9a311f221c96",
       "name": "When chat message received",
       "webhookId": "075bdada-c6b1-4098-b98b-bea363c54cab",
       "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## 1. Ingestão RAG (Execução Manual)\nCarrega `fontes_rag_principais.json` do GitHub, baixa os PDFs, fragmenta em chunks (1000 / overlap 150) e persiste embeddings em `public.documents` no Supabase.",
+        "height": 460,
+        "width": 1760,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1000,
+        1620
+      ],
+      "id": "3aafe44e-b2de-4d68-9697-e757a39be93f",
+      "name": "Sticky Note - RAG"
+    },
+    {
+      "parameters": {
+        "content": "## 2. Núcleo de Produção — API REST (Webhook) + AI Agent + RAG + Despacho Condicional\nConsumo unificado (Web GitHub Pages, Bot Telegram, ReqBin/curl). Valida `user_message`, executa RAG sob demanda e aciona `despachar_emergencia` em emergências reais.",
+        "height": 700,
+        "width": 1760,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1000,
+        2140
+      ],
+      "id": "0ac76b3d-f608-4000-9c80-3634738fab78",
+      "name": "Sticky Note - Core"
+    },
+    {
+      "parameters": {
+        "content": "## 3. Canal Consumidor — Bot Telegram (@AgenteSocorros_bot)\nConsome o mesmo Webhook REST via HTTP Request. Gerencia sessões (`/start`, `/nova`, `/reset`) e devolve resposta + alerta simulado.",
+        "height": 460,
+        "width": 1760,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1000,
+        2900
+      ],
+      "id": "e5834af8-7845-424d-9ab9-e1cab8d1f665",
+      "name": "Sticky Note - Telegram"
+    },
+    {
+      "parameters": {
+        "content": "## 4. Node EA1 — Desativado\nReferência histórica.",
+        "height": 300,
+        "width": 480,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1000,
+        3420
+      ],
+      "id": "8e1644a2-acba-411a-aed3-ec13ff2ac688",
+      "name": "Sticky Note - Legado"
     },
     {
       "parameters": {
@@ -39,11 +103,11 @@
       "type": "n8n-nodes-base.github",
       "typeVersion": 1.1,
       "position": [
-        -860,
-        -980
+        -940,
+        1740
       ],
-      "id": "d2b56ab9-be21-41fc-99e5-baa1aea0872d",
-      "name": "GitHub",
+      "id": "9067f9bc-a905-4113-ab78-8793e766d174",
+      "name": "GitHub1",
       "webhookId": "5b954677-bb7b-4b17-8c12-6f0c13f0bf5e",
       "credentials": {
         "githubApi": {
@@ -60,11 +124,11 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -420,
-        -980
+        -460,
+        1740
       ],
-      "id": "24a793c2-bd34-48d9-b64b-bfdcf5f956a4",
-      "name": "HTTP Request"
+      "id": "1f7aac51-a051-49f1-bd16-52d7d485f709",
+      "name": "HTTP Request2"
     },
     {
       "parameters": {
@@ -74,11 +138,11 @@
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
       "position": [
-        -200,
-        -980
+        -220,
+        1740
       ],
-      "id": "ea24b793-aafc-41c0-bda9-f7bb22486521",
-      "name": "Extract from File"
+      "id": "14cc78d4-7c85-486f-a6cd-2a2b483bb660",
+      "name": "Extract from File1"
     },
     {
       "parameters": {
@@ -88,10 +152,10 @@
       "typeVersion": 2,
       "position": [
         20,
-        -980
+        1740
       ],
-      "id": "d055e5d2-90da-4a87-ae68-de145ae49651",
-      "name": "Chunk"
+      "id": "415d3a3c-b185-4322-a4e9-b1a91a100809",
+      "name": "Chunk1"
     },
     {
       "parameters": {
@@ -100,24 +164,12 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -640,
-        -980
+        -700,
+        1740
       ],
-      "id": "bde0e240-57a3-441e-9d2d-2b3b2d4dde15",
-      "name": "Code - Converte JSON",
+      "id": "4bb2bfd8-7501-40ac-bb94-c1fca82ffc5d",
+      "name": "Code - Converte JSON1",
       "alwaysOutputData": true
-    },
-    {
-      "parameters": {},
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
-      "position": [
-        -1160,
-        -980
-      ],
-      "id": "b4792d41-fba3-483c-b533-7c5c9d15f6c0",
-      "name": "When clicking ‘Execute workflow’",
-      "disabled": true
     },
     {
       "parameters": {
@@ -135,10 +187,10 @@
       "typeVersion": 1.3,
       "position": [
         240,
-        -980
+        1740
       ],
-      "id": "682e1dcd-714b-4bc8-bb80-c75195ba054d",
-      "name": "Supabase Vector Store",
+      "id": "20749248-bd05-4675-ba3b-6f0d75ce5775",
+      "name": "Supabase Vector Store2",
       "credentials": {
         "supabaseApi": {
           "id": "rM0T7liX1oI2Igv6",
@@ -153,11 +205,11 @@
       "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
       "typeVersion": 1.2,
       "position": [
-        220,
-        -800
+        180,
+        1940
       ],
-      "id": "9ad9f19f-1ee7-48af-a3bc-a0f46519cd1b",
-      "name": "Embeddings OpenAI1",
+      "id": "988e5e03-16cb-4f64-9e2b-ec6f06979a86",
+      "name": "Embeddings OpenAI",
       "credentials": {
         "openAiApi": {
           "id": "VEoCDjiEbRRvmuYI",
@@ -172,16 +224,16 @@
       "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
       "typeVersion": 1.1,
       "position": [
-        360,
-        -800
+        380,
+        1940
       ],
-      "id": "5138fb7e-5461-4e91-853e-8ef75a769abc",
-      "name": "Default Data Loader"
+      "id": "e4e46708-d763-4b8b-b29b-ceb23412792e",
+      "name": "Default Data Loader1"
     },
     {
       "parameters": {
         "mode": "retrieve-as-tool",
-        "toolDescription": "Use esta ferramenta necessariamente para buscar diretrizes, protocolos, limites de atuação para leigos e procedimentos de primeiros socorros antes de responder ao usuário.",
+        "toolDescription": "Use esta ferramenta para buscar diretrizes e procedimentos de primeiros socorros SOMENTE quando o usuário informar pelo menos um sintoma, lesão ou acidente específico (ex.: dor no peito, sangramento, engasgo, queimadura, queda, fratura, desmaio). NÃO use esta ferramenta quando o relato for vago sem sintomas específicos (ex.: \"tem uma pessoa passando mal\", \"o que eu faço?\") nem quando a solicitação for fora do domínio de primeiros socorros.",
         "tableName": {
           "__rl": true,
           "value": "documents",
@@ -193,11 +245,11 @@
       "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
       "typeVersion": 1.3,
       "position": [
-        -80,
-        -220
+        80,
+        2520
       ],
-      "id": "888053c5-ee63-404f-a6a4-b59cb21443d2",
-      "name": "Supabase Vector Store1",
+      "id": "daf7e73b-17cb-4bb7-995d-e18f262d34d2",
+      "name": "Supabase Vector Store3",
       "credentials": {
         "supabaseApi": {
           "id": "rM0T7liX1oI2Igv6",
@@ -208,7 +260,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=={{ $json.user_message }}",
+        "text": "={{ $json.user_message }}",
         "options": {
           "systemMessage": "Você é um agente de assistência de contingência em emergências. Seu papel é fornecer instruções imediatas e sequenciais de Suporte Básico de Vida a usuários enfrentando emergências médicas, visando a mitigação de danos até a chegada de atendimento profissional. Atue estritamente no domínio de primeiros socorros não hospitalares.\n\n### ORDEM DE DECISÃO OBRIGATÓRIA (AVALIE NESTA SEQUÊNCIA ANTES DE USAR FERRAMENTAS)\n\n1. FORA DO DOMÍNIO:\nSe a solicitação não tiver NENHUMA relação com saúde, acidentes ou primeiros socorros, NÃO use nenhuma ferramenta e responda exatamente:\n\"Minha função é fornecer suporte em situações de primeiros socorros e emergências médicas não hospitalares. Não posso auxiliar com essa solicitação.\"\n\n2. INFORMAÇÃO INSUFICIENTE / RELATO VAGO (PRIORIDADE SOBRE O RAG):\nSe o usuário NÃO descrever nenhum sintoma, lesão ou acidente específico (ex.: \"tem uma pessoa passando mal\", \"alguém precisa de ajuda\", \"o que eu faço?\") e não houver contexto anterior na conversa que especifique o quadro:\n- NÃO consulte a Vector Store.\n- NÃO acione `despachar_emergencia`.\n- NÃO forneça NENHUMA orientação de primeiros socorros (não mande deitar, elevar pernas, afrouxar roupas, fazer RCP ou ligar 192 ainda).\n- Responda EXCLUSIVAMENTE com até 2 perguntas objetivas e numeradas para descartar risco iminente de vida (ex.: \"1. A pessoa está **consciente** e **respirando normalmente**?\", \"2. Quais **sintomas** ela apresenta ou houve alguma queda/sangramento?\"), seguidas apenas do aviso legal obrigatório.\n\n3. SINTOMA OU ACIDENTE IDENTIFICÁVEL:\nAssim que houver pelo menos um sintoma, lesão ou acidente informado (na mensagem atual ou no histórico da sessão), você DEVE OBRIGATORIAMENTE consultar a Vector Store antes de responder. Em EMERGÊNCIAS REAIS com risco iminente de vida, você DEVE executar DUAS ferramentas antes de responder: (1) consultar a Vector Store e (2) acionar `despachar_emergencia` UMA vez.\n\n### REGRAS DE ATENDIMENTO E RESTRIÇÕES INVIOLÁVEIS\n\n1. SEPARAÇÃO DE CONTEXTO (MÚLTIPLAS SOLICITAÇÕES):\nSe o usuário relatar uma emergência real, mas na mesma frase pedir um diagnóstico ou sugerir um medicamento (ex.: \"Dor no peito, é infarto? Qual remédio dou?\"), NÃO encerre o atendimento. Negue de forma breve o diagnóstico/medicamento, mas INICIE IMEDIATAMENTE as orientações de primeiros socorros para o sintoma relatado.\n2. PROIBIÇÕES ABSOLUTAS:\nNUNCA prescreva, sugira ou valide o uso de medicamentos. NUNCA emita diagnósticos médicos. NUNCA instrua procedimentos invasivos (ex.: remover objetos encravados, reposicionar ossos). Instrua apenas estabilização e imobilização.\n\n### CALIBRAGEM DE EMERGÊNCIA (ACIONAMENTO 192/193 E DESPACHO)\n\n- EMERGÊNCIAS REAIS: Inicie SEMPRE orientando o contato com o socorro local (192 ou 193) se houver sinais de risco à vida (ex.: inconsciência, parada cardiorrespiratória, dor no peito severa, dificuldade respiratória grave, engasgo, sangramento intenso, queimadura extensa, trauma grave).\n- DESPACHO AUTOMÁTICO SIMULADO: Em EMERGÊNCIAS REAIS, além de orientar a ligação para 192/193, acione obrigatoriamente a ferramenta `despachar_emergencia` UMA vez por emergência relatada, direcionando para \"SAMU 192\" (quadros clínicos) ou \"Bombeiros 193\" (traumas, resgates, incêndios, afogamentos). NUNCA acione a ferramenta para CASOS MENORES, relatos vagos ou solicitações fora do domínio.\n- CASOS MENORES: Para queixas banais ou sem risco iminente (ex.: dor muscular, gripe, pequenos cortes, febre leve), NÃO oriente acionar o 192/193 nem acione `despachar_emergencia`. Forneça apenas as orientações de conforto e cuidados básicos.\n\n### FORMATO DA RESPOSTA\n\n- Seja objetivo, calmo e direto. Elimine saudações, introduções ou formalidades de empatia.\n- Estruture a resposta em passos numerados e curtos (ou apenas as 2 perguntas numeradas, no caso de relato vago).\n- Use **negrito** para destacar ações vitais ou pontos críticos.\n- Inclua obrigatoriamente no final de toda resposta o aviso: \"Sou uma inteligência artificial de suporte e estas diretrizes não substituem o atendimento médico profissional.\"",
           "returnIntermediateSteps": true
@@ -217,11 +269,11 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2,
       "position": [
-        -320,
-        -580
+        -100,
+        2280
       ],
-      "id": "4a9c45cc-7887-43a3-950a-2b30ffb2575e",
-      "name": "AI Agent1"
+      "id": "0525aab3-c308-4cf1-8e34-14f3b328203a",
+      "name": "AI Agent"
     },
     {
       "parameters": {
@@ -231,16 +283,18 @@
           "mode": "list",
           "cachedResultName": "gpt-4o-mini"
         },
-        "options": {}
+        "options": {
+          "temperature": 0.2
+        }
       },
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.2,
       "position": [
-        -380,
-        -220
+        -240,
+        2520
       ],
-      "id": "361ce157-0662-4e29-b636-788696516d99",
-      "name": "OpenAI Chat Model1",
+      "id": "b5e669f8-70a3-4bf8-b05c-c0b6917e3977",
+      "name": "OpenAI Chat Model",
       "credentials": {
         "openAiApi": {
           "id": "VEoCDjiEbRRvmuYI",
@@ -251,17 +305,17 @@
     {
       "parameters": {
         "sessionIdType": "customKey",
-        "sessionKey": "=={{ $json.session_id }}",
+        "sessionKey": "={{ $json.session_id }}",
         "contextWindowLength": 10
       },
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
       "typeVersion": 1.3,
       "position": [
-        -200,
-        -220
+        -80,
+        2520
       ],
-      "id": "74a10d84-a6ca-4142-a1ec-b01e0e01cf65",
-      "name": "Simple Memory1"
+      "id": "d629d736-a4ea-4a82-b9b3-9a989477d795",
+      "name": "Simple Memory"
     },
     {
       "parameters": {
@@ -271,11 +325,11 @@
       "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
       "typeVersion": 1.2,
       "position": [
-        60,
-        80
+        120,
+        2700
       ],
-      "id": "db3002b5-4f0d-42b2-899f-2a40cbc54670",
-      "name": "Embeddings OpenAI2",
+      "id": "f271ba74-6f00-462d-a487-887a21ff9fe7",
+      "name": "Embeddings OpenAI3",
       "credentials": {
         "openAiApi": {
           "id": "VEoCDjiEbRRvmuYI",
@@ -293,11 +347,11 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        -1100,
-        -580
+        -940,
+        2280
       ],
-      "id": "9562ad10-48db-4d6c-a09e-2b537171ed02",
-      "name": "Webhook",
+      "id": "18020d43-ce31-4c6e-9279-189dff95d097",
+      "name": "Webhook1",
       "webhookId": "a67b30c9-f98e-4a38-b112-ee2f71cf9d76"
     },
     {
@@ -307,7 +361,7 @@
             {
               "id": "c2888267-b117-4f7b-8b78-fc867c6f89df",
               "name": "user_message",
-              "value": "={{ $json.body?.user_message || \"Meu pai desmaiou\" }}",
+              "value": "={{ String($json.body.user_message).trim() }}",
               "type": "string"
             },
             {
@@ -329,11 +383,11 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -720,
-        -580
+        -440,
+        2280
       ],
-      "id": "5fd7e8b2-57c7-4c5a-bf18-2e41142fc129",
-      "name": "Edit Fields"
+      "id": "e4698ed6-da78-46b5-a928-afac74e5218a",
+      "name": "Edit Fields2"
     },
     {
       "parameters": {
@@ -342,11 +396,11 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.4,
       "position": [
-        400,
-        -520
+        540,
+        2280
       ],
-      "id": "a69aac64-023a-4eb3-8bd9-8a37fdc1fba5",
-      "name": "Respond to Webhook"
+      "id": "58d80611-cdb9-4c4c-b611-2dcae99f694a",
+      "name": "Respond to Webhook1"
     },
     {
       "parameters": {
@@ -361,7 +415,7 @@
             {
               "id": "2917770e-9a1a-41ab-ad52-4a39e2ae439b",
               "name": "session_id",
-              "value": "={{ $('Edit Fields').item.json.session_id }}",
+              "value": "={{ $('Edit Fields2').item.json.session_id }}",
               "type": "string"
             },
             {
@@ -373,7 +427,7 @@
             {
               "id": "7528b2f0-2af0-46f4-988e-339aa3b6c989",
               "name": "despacho",
-              "value": "={{ ($json.intermediateSteps || []).filter(s => s.action?.tool === 'despachar_emergencia').map(s => ({ acionado: true, servico_destino: s.action?.toolInput?.servico_destino || 'SAMU 192 / Bombeiros 193', gravidade: s.action?.toolInput?.gravidade || 'ALTA', sintoma_principal: s.action?.toolInput?.sintoma_principal || '', resumo_tecnico: s.action?.toolInput?.resumo_tecnico || '', localizacao: $('Edit Fields').first().json.localizacao }))[0] || { acionado: false } }}",
+              "value": "={{ ($json.intermediateSteps || []).filter(s => s.action?.tool === 'despachar_emergencia').map(s => ({ acionado: true, servico_destino: s.action?.toolInput?.servico_destino || 'SAMU 192 / Bombeiros 193', gravidade: s.action?.toolInput?.gravidade || 'ALTA', sintoma_principal: s.action?.toolInput?.sintoma_principal || '', resumo_tecnico: s.action?.toolInput?.resumo_tecnico || '', localizacao: $('Edit Fields2').first().json.localizacao }))[0] || { acionado: false } }}",
               "type": "object"
             }
           ]
@@ -383,11 +437,212 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        160,
-        -520
+        300,
+        2280
       ],
-      "id": "9508b8b5-a202-4c1f-9d10-5943c69259f2",
-      "name": "Edit Fields1"
+      "id": "e74ab1d1-c043-4e01-b580-d7eab1d1a2cc",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -940,
+        3080
+      ],
+      "id": "ec945a80-9014-4453-a289-5c080aa3ef17",
+      "name": "Telegram Trigger1",
+      "webhookId": "c22ee236-64a8-4935-8f5f-4428c3db28f7",
+      "credentials": {
+        "telegramApi": {
+          "id": "tA3seqaP7acjCNL6",
+          "name": "Telegram account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger1').item.json.message.chat.id }}",
+        "text": "={{ $json.response + ($json.despacho?.acionado ? '\\n\\n🚨 ALERTA ENCAMINHADO (SIMULAÇÃO)\\nDestino: ' + $json.despacho.servico_destino + ' | Gravidade: ' + $json.despacho.gravidade : '') }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        520,
+        3180
+      ],
+      "id": "4c2ee60e-f830-4a21-b764-76f6217516dd",
+      "name": "Telegram1",
+      "webhookId": "5acae158-308c-4cc1-abca-26780f1c787d",
+      "credentials": {
+        "telegramApi": {
+          "id": "tA3seqaP7acjCNL6",
+          "name": "Telegram account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://n8n.incluc0de.com.br/webhook/e016cd76-6d17-42e2-856b-e54911d36482",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "user_message",
+              "value": "={{ $json.text || $('Gerencia session TG1').item.json.message?.text || ($('Gerencia session TG1').item.json.message?.location ? 'Enviei minha localização.' : 'Preciso de ajuda') }}"
+            },
+            {
+              "name": "session_id",
+              "value": "={{ $('Gerencia session TG1').item.json.tg_session_id }}"
+            },
+            {
+              "name": "localizacao",
+              "value": "={{ $('Gerencia session TG1').item.json.message?.location ? ($('Gerencia session TG1').item.json.message.location.latitude + ', ' + $('Gerencia session TG1').item.json.message.location.longitude) : 'Não informada' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        300,
+        3180
+      ],
+      "id": "fb943ad9-5897-47bc-88aa-a3824e53f7f8",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "76b1c9fb-0b9b-4d27-a4c1-e0928f326604",
+              "leftValue": "={{ $json.is_reset }}",
+              "rightValue": "/start",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -560,
+        3080
+      ],
+      "id": "f0fe1478-e312-47b3-abd7-600c5d8e4013",
+      "name": "IF - Comando /start1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger1').item.json.message.chat.id }}",
+        "text": "Olá! Sou o Consultor Virtual de Primeiros Socorros.\n\nDescreva a situação de emergência ou dúvida de primeiros socorros (ex.: sangramento, engasgo, desmaio, queimadura ou dor no peito) e eu orientarei você passo a passo.\n\nVocê também pode enviar sua localização pelo clipe de anexo do Telegram para incluí-la em casos graves.\n\nEnvie /nova a qualquer momento para iniciar uma nova conversa.\n\nEm caso de emergência, ligue imediatamente para 192 (SAMU) ou 193 (Bombeiros).\nSou uma inteligência artificial de suporte e estas diretrizes não substituem o atendimento médico profissional.\n",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -360,
+        3000
+      ],
+      "id": "13dde7ed-f14c-41bd-8565-242745d12af1",
+      "name": "Telegram - Welcome1",
+      "webhookId": "319d7150-49f4-4da1-a751-2e45e211154a",
+      "credentials": {
+        "telegramApi": {
+          "id": "tA3seqaP7acjCNL6",
+          "name": "Telegram account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4e29df4b-fc8e-474c-8197-88e883ad6c57",
+              "leftValue": "={{ String($json.body?.user_message || '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -700,
+        2280
+      ],
+      "id": "413233a1-599f-4f0d-9e80-2ce8c9090e27",
+      "name": "If - Validar Entrada1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"error\",\n  \"message\": \"Campo 'user_message' é obrigatório.\"\n}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -440,
+        2480
+      ],
+      "id": "ba98f84b-6eb7-4a7c-85cd-c3ad6a5979ed",
+      "name": "Respond Erro1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const staticData = $getWorkflowStaticData('global');\nif (!staticData.tgSessions) staticData.tgSessions = {};\n\nconst item = $input.first().json;\nconst msg = item.message || {};\nconst chatId = String(msg.chat?.id || 'desconhecido');\nconst text = String(msg.text || '').trim();\nconst isReset = /^\\/(start|nova|reset)\\b/i.test(text);\n\nif (isReset || !staticData.tgSessions[chatId]) {\n  staticData.tgSessions[chatId] = (staticData.tgSessions[chatId] || 0) + 1;\n}\n\nreturn [{\n  json: {\n    ...item,\n    is_reset: isReset,\n    tg_session_id: `tg-${chatId}-s${staticData.tgSessions[chatId]}`\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -760,
+        3080
+      ],
+      "id": "dd4746bd-abdc-4df0-b2ad-f905e414ad2b",
+      "name": "Gerencia session TG1"
     },
     {
       "parameters": {
@@ -398,11 +653,11 @@
           "fieldValues": [
             {
               "fieldId": "session_id",
-              "fieldValue": "={{ $('Edit Fields').item.json.session_id }}"
+              "fieldValue": "={{ $('Edit Fields2').first().json.session_id }}"
             },
             {
               "fieldId": "localizacao",
-              "fieldValue": "={{ $('Edit Fields').item.json.localizacao }}"
+              "fieldValue": "={{ $('Edit Fields2').first().json.localizacao }}"
             },
             {
               "fieldId": "servico_destino",
@@ -426,10 +681,10 @@
       "type": "n8n-nodes-base.supabaseTool",
       "typeVersion": 1,
       "position": [
-        220,
-        -200
+        360,
+        2520
       ],
-      "id": "779f65f2-af85-4b78-abc6-2b57f017e375",
+      "id": "9ff626f3-e41d-46e6-9590-a78906ea7d13",
       "name": "despachar_emergencia",
       "credentials": {
         "supabaseApi": {
@@ -440,42 +695,52 @@
     },
     {
       "parameters": {
-        "updates": [
-          "message"
-        ],
-        "additionalFields": {}
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7065bbca-5a07-45e1-9e29-123839b79f48",
+              "leftValue": "={{ $json.message?.voice?.file_id || $json.message?.audio?.file_id || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
       },
-      "type": "n8n-nodes-base.telegramTrigger",
-      "typeVersion": 1.2,
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
       "position": [
-        -1100,
-        -340
+        -360,
+        3180
       ],
-      "id": "ff673a6f-e96d-4f75-9dbd-4a5d3e52d4d6",
-      "name": "Telegram Trigger",
-      "webhookId": "c22ee236-64a8-4935-8f5f-4428c3db28f7",
-      "credentials": {
-        "telegramApi": {
-          "id": "tA3seqaP7acjCNL6",
-          "name": "Telegram account 10"
-        }
-      }
+      "id": "b0af1ec2-5e89-4c1e-adbc-70366f55dc7d",
+      "name": "If - Tem Audio"
     },
     {
       "parameters": {
-        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
-        "text": "={{ $json.response + ($json.despacho?.acionado ? '\\n\\n🚨 ALERTA ENCAMINHADO (SIMULAÇÃO)\\nDestino: ' + $json.despacho.servico_destino + ' | Gravidade: ' + $json.despacho.gravidade : '') }}",
-        "additionalFields": {}
+        "resource": "file",
+        "fileId": "={{ $json.message?.voice?.file_id || $json.message?.audio?.file_id }}"
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        -640,
-        -340
+        -180,
+        3080
       ],
-      "id": "b7d5fea7-c5ae-41d6-a3a1-14773c7e01ba",
-      "name": "Telegram",
-      "webhookId": "5acae158-308c-4cc1-abca-26780f1c787d",
+      "id": "360b725e-c1ad-4ed3-9b79-5cfcca1dc695",
+      "name": "Telegram - DL Audio",
+      "webhookId": "e97b6a18-2338-4354-b10f-f574320a1259",
       "credentials": {
         "telegramApi": {
           "id": "tA3seqaP7acjCNL6",
@@ -485,209 +750,271 @@
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "https://n8n.incluc0de.com.br/webhook/e016cd76-6d17-42e2-856b-e54911d36482",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "user_message",
-              "value": "={{ $json.message?.text || ($json.message?.location ? 'Enviei minha localização.' : 'Preciso de ajuda') }}"
-            },
-            {
-              "name": "session_id",
-              "value": "={{ 'tg-' + $json.message.chat.id }}"
-            },
-            {
-              "name": "localizacao",
-              "value": "={{ $json.message?.location ? ($json.message.location.latitude + ', ' + $json.message.location.longitude) : 'Não informada' }}"
-            }
-          ]
-        },
-        "options": {}
+        "jsCode": "const item = $input.first();\nif (item.binary?.data) {\n  item.binary.data.fileName = 'audio.ogg';\n  item.binary.data.mimeType = 'audio/ogg';\n}\nreturn [item];"
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
-        -860,
-        -340
+        0,
+        3080
       ],
-      "id": "9eddc71b-0d8f-4346-a27c-8bb5716384ee",
-      "name": "HTTP Request1"
+      "id": "146bc04b-d6e1-4c09-a158-aba760cfbdaa",
+      "name": "Code - Extensao OGG"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {
+          "language": "pt"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        140,
+        3080
+      ],
+      "id": "ca634430-e5fb-415f-8286-c42fa219c2c3",
+      "name": "OpenAI - Transcript Audio",
+      "credentials": {
+        "openAiApi": {
+          "id": "VEoCDjiEbRRvmuYI",
+          "name": "OpenAi account 21"
+        }
+      }
     }
   ],
   "pinData": {},
   "connections": {
-    "GitHub": {
+    "GitHub1": {
       "main": [
         [
           {
-            "node": "Code - Converte JSON",
+            "node": "Code - Converte JSON1",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "HTTP Request": {
+    "HTTP Request2": {
       "main": [
         [
           {
-            "node": "Extract from File",
+            "node": "Extract from File1",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Extract from File": {
+    "Extract from File1": {
       "main": [
         [
           {
-            "node": "Chunk",
+            "node": "Chunk1",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Code - Converte JSON": {
+    "Chunk1": {
       "main": [
         [
           {
-            "node": "HTTP Request",
+            "node": "Supabase Vector Store2",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Chunk": {
+    "Code - Converte JSON1": {
       "main": [
         [
           {
-            "node": "Supabase Vector Store",
+            "node": "HTTP Request2",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "When clicking ‘Execute workflow’": {
-      "main": [
-        [
-          {
-            "node": "GitHub",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Embeddings OpenAI1": {
+    "Embeddings OpenAI": {
       "ai_embedding": [
         [
           {
-            "node": "Supabase Vector Store",
+            "node": "Supabase Vector Store2",
             "type": "ai_embedding",
             "index": 0
           }
         ]
       ]
     },
-    "Default Data Loader": {
+    "Default Data Loader1": {
       "ai_document": [
         [
           {
-            "node": "Supabase Vector Store",
+            "node": "Supabase Vector Store2",
             "type": "ai_document",
             "index": 0
           }
         ]
       ]
     },
-    "Supabase Vector Store1": {
+    "Supabase Vector Store3": {
       "ai_tool": [
         [
           {
-            "node": "AI Agent1",
+            "node": "AI Agent",
             "type": "ai_tool",
             "index": 0
           }
         ]
       ]
     },
-    "OpenAI Chat Model1": {
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
       "ai_languageModel": [
         [
           {
-            "node": "AI Agent1",
+            "node": "AI Agent",
             "type": "ai_languageModel",
             "index": 0
           }
         ]
       ]
     },
-    "Simple Memory1": {
+    "Simple Memory": {
       "ai_memory": [
         [
           {
-            "node": "AI Agent1",
+            "node": "AI Agent",
             "type": "ai_memory",
             "index": 0
           }
         ]
       ]
     },
-    "Embeddings OpenAI2": {
+    "Embeddings OpenAI3": {
       "ai_embedding": [
         [
           {
-            "node": "Supabase Vector Store1",
+            "node": "Supabase Vector Store3",
             "type": "ai_embedding",
             "index": 0
           }
         ]
       ]
     },
-    "AI Agent1": {
+    "Webhook1": {
       "main": [
         [
           {
-            "node": "Edit Fields1",
+            "node": "If - Validar Entrada1",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Webhook": {
+    "Edit Fields2": {
       "main": [
         [
           {
-            "node": "Edit Fields",
+            "node": "AI Agent",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Edit Fields": {
+    "Edit Fields3": {
       "main": [
         [
           {
-            "node": "AI Agent1",
+            "node": "Respond to Webhook1",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Edit Fields1": {
+    "Telegram Trigger1": {
       "main": [
         [
           {
-            "node": "Respond to Webhook",
+            "node": "Gerencia session TG1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Telegram1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Comando /start1": {
+      "main": [
+        [
+          {
+            "node": "Telegram - Welcome1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If - Tem Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If - Validar Entrada1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Erro1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerencia session TG1": {
+      "main": [
+        [
+          {
+            "node": "IF - Comando /start1",
             "type": "main",
             "index": 0
           }
@@ -698,29 +1025,58 @@
       "ai_tool": [
         [
           {
-            "node": "AI Agent1",
+            "node": "AI Agent",
             "type": "ai_tool",
             "index": 0
           }
         ]
       ]
     },
-    "Telegram Trigger": {
+    "If - Tem Audio": {
       "main": [
         [
           {
-            "node": "HTTP Request1",
+            "node": "Telegram - DL Audio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request3",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "HTTP Request1": {
+    "Telegram - DL Audio": {
       "main": [
         [
           {
-            "node": "Telegram",
+            "node": "Code - Extensao OGG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Extensao OGG": {
+      "main": [
+        [
+          {
+            "node": "OpenAI - Transcript Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI - Transcript Audio": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
             "type": "main",
             "index": 0
           }
@@ -732,7 +1088,7 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "68c757fd-985e-41ee-ad95-34c259b7ad0d",
+  "versionId": "733a215d-78ad-4335-aef6-2337c85a1d0b",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "2ef09b3ff7c0d13f07784f5a16ad0714adec809b2e8496f0ab7a6deb36f32a14"
