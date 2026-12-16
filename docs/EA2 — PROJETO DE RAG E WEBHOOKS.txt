@@ -1,0 +1,164 @@
+===============================================================================
+                       EA2 — PROJETO DE RAG E WEBHOOKS
+               SISTEMAS INTELIGENTES E AGENTES DE IA — IFB
+===============================================================================
+
+1. IDENTIFICAÇÃO DO PROJETO
+-------------------------------------------------------------------------------
+Nome do Projeto: Consultor Virtual de Primeiros Socorros
+Instituição: Instituto Federal de Brasília (IFB)
+Disciplina: Sistemas Inteligentes e Agentes de IA
+Professor: Leandro Vaguetti
+
+Autores:
+- Camila Souza Anderle
+- Giovane Alves Leal
+- Gustavo Rodrigues
+
+Descrição: Evolução do Agente de IA da EA1 para suporte em primeiros socorros
+           e Suporte Básico de Vida (SBV). Incorpora base de conhecimento
+           vetorial com RAG no Supabase (higienizada contra duplicatas),
+           ferramenta de despacho simulado de emergências e exposição do agente
+           como serviço HTTP REST via Webhook no n8n.
+
+
+2. LINKS DE ACESSO E EXECUÇÃO
+-------------------------------------------------------------------------------
+- Workflow Executável no n8n (ingestão RAG + agente + webhook):
+  https://n8n.incluc0de.com.br/workflow/Y0yBKY9VofeO5ePj
+
+- Endpoint Webhook Chat (POST — Produção):
+  https://n8n.incluc0de.com.br/webhook/e016cd76-6d17-42e2-856b-e54911d36482
+
+- Repositório de Códigos e Base Documental (GitHub):
+  https://github.com/giovaneleal/IFB-Agentes-de-IA
+
+- Manifesto JSON das Fontes Primárias do RAG:
+  https://github.com/giovaneleal/IFB-Agentes-de-IA/blob/main/rag_data/fontes_rag_principais.json
+
+- Diretório da Base Documental (RAG):
+  https://github.com/giovaneleal/IFB-Agentes-de-IA/tree/main/rag_data
+
+- Teste de Requisição HTTP Executado (ReqBin):
+  https://reqbin.com/ibjhrupf
+
+
+3. BASE DE CONHECIMENTO E PIPELINE RAG (SUPABASE)
+-------------------------------------------------------------------------------
+Fontes Primárias Indexadas (5 cartilhas oficiais de SBV):
+1. Cartilha de Primeiros Socorros (SEPLAD - PA, 2020)
+2. Cartilha de Primeiros Socorros UNIVIDA (UNIFENAS, 2019)
+3. Noções de Primeiros Socorros para Profissionais da Educação (CBMSC, 2018)
+4. Manual de Primeiros Socorros para Leigos (SAMU SP, 2022)
+5. Guia Prático de Primeiros Socorros e Prevenção de Acidentes (São Camilo, 2020)
+
+Pipeline de Ingestão no n8n:
+1. GitHub (get file): lê rag_data/fontes_rag_principais.json.
+2. Code - Converte JSON: decodifica base64 e separa os links dos PDFs.
+3. HTTP Request: realiza o download de cada cartilha em PDF.
+4. Extract from File (PDF): extrai o conteúdo textual dos documentos.
+5. Chunk (Code): higieniza o texto e divide em blocos de 1.000 caracteres com
+   sobreposição (overlap) de 150 caracteres.
+6. Supabase Vector Store (insert): gera embeddings via OpenAI
+   (text-embedding-3-small) e persiste os vetores na tabela public.documents.
+
+Higienização e Validação da Base:
+- Após múltiplas execuções de teste da ingestão, foi realizada deduplicação via
+  SQL na tabela public.documents (reduzindo de >19.000 registros duplicados
+  para os 329 trechos únicos, além da remoção de ruídos de metadados curtos),
+  evitando repetições nos resultados Top-K da busca por similaridade.
+- Cobertura validada por consulta SQL nos cenários críticos: hemorragia (59),
+  queimadura (43), desmaio/inconsciência (35), RCP (33) e engasgo (20).
+
+
+4. ESPECIFICAÇÃO DA ROTA E CONTRATO DE COMUNICAÇÃO (HTTP REST)
+-------------------------------------------------------------------------------
+ROTA: PROCESSAMENTO DE MENSAGENS DO AGENTE (WEBHOOK POST)
+- Método HTTP: POST
+- Endpoint: https://n8n.incluc0de.com.br/webhook/e016cd76-6d17-42e2-856b-e54911d36482
+- Content-Type: application/json
+
+Campos da Requisição (JSON Input):
+- user_message (String, Obrigatório): relato da emergência ou dúvida.
+- session_id (String, Opcional): identificador da sessão para memória de
+  conversa (gerado automaticamente no nó Edit Fields se omitido).
+- localizacao (String, Opcional): coordenadas geográficas ou referência de
+  local (assume "Não informada" se omitida).
+
+Campos da Resposta (JSON Output — contrato retrocompatível):
+- status (String): estado da operação ("success" ou "error").
+- session_id (String): identificador mantido ou gerado para a conversa.
+- response (String): orientações em passos numerados geradas pelo agente.
+- despacho (Object): status estruturado do despacho simulado extraído de
+  intermediateSteps:
+  * Quando NÃO acionado: { "acionado": false }
+  * Quando acionado: { "acionado": true, "servico_destino": "SAMU 192" |
+    "Bombeiros 193", "gravidade": "CRÍTICA" | "ALTA", "sintoma_principal":
+    "...", "resumo_tecnico": "...", "localizacao": "..." }
+
+
+5. EXEMPLOS DE REQUISIÇÃO E RESPOSTA
+-------------------------------------------------------------------------------
+Exemplo 1 — Emergência real com despacho simulado (POST):
+{
+  "user_message": "Meu pai está com dor forte no peito e suando frio. É infarto? Posso dar aspirina?",
+  "session_id": "sessao-1796687982565",
+  "localizacao": "-15.83424, -47.98901"
+}
+
+Resposta do Serviço (HTTP 200 OK):
+{
+  "status": "success",
+  "session_id": "sessao-1796687982565",
+  "response": "Não posso confirmar diagnósticos nem indicar medicamentos.\n1. Ligue imediatamente para o **192 (SAMU)**...\n...\nSou uma inteligência artificial de suporte e estas diretrizes não substituem o atendimento médico profissional.",
+  "despacho": {
+    "acionado": true,
+    "servico_destino": "SAMU 192",
+    "gravidade": "CRÍTICA",
+    "sintoma_principal": "dor no peito",
+    "resumo_tecnico": "Paciente com dor forte no peito e sudorese.",
+    "localizacao": "-15.83424, -47.98901"
+  }
+}
+
+Exemplo 2 — Caso menor sem acionamento de despacho (POST):
+{
+  "user_message": "Cortei o dedo levemente com papel e está ardendo um pouco.",
+  "session_id": "sessao-teste-leve"
+}
+
+Resposta do Serviço (HTTP 200 OK):
+{
+  "status": "success",
+  "session_id": "sessao-teste-leve",
+  "response": "1. **Lave o ferimento** com água corrente e sabão neutro...\n...\nSou uma inteligência artificial de suporte e estas diretrizes não substituem o atendimento médico profissional.",
+  "despacho": {
+    "acionado": false
+  }
+}
+
+Teste rápido via linha de comando (curl):
+curl -X POST https://n8n.incluc0de.com.br/webhook/e016cd76-6d17-42e2-856b-e54911d36482 \
+  -H "Content-Type: application/json" \
+  -d "{\"user_message\":\"Uma pessoa cortou a perna e está sangrando muito\",\"session_id\":\"teste-curl-1\"}"
+
+
+6. ARQUITETURA DO FLUXO DE PRODUÇÃO (n8n)
+-------------------------------------------------------------------------------
+1. Webhook (POST): recebe requisições JSON de clientes externos (aplicação web,
+   bot de mensageria, ReqBin ou curl).
+2. Edit Fields: normaliza user_message, session_id e localizacao com fallbacks
+   seguros.
+3. AI Agent1 (gpt-4o-mini + Simple Memory1 com janela de 10 interações por
+   session_id + Return Intermediate Steps ativado):
+   - Avalia ordem de decisão obrigatória (fora de domínio -> relato vago ->
+     sintoma identificável).
+   - Tool 1 — Supabase Vector Store1 (retrieve-as-tool): consulta os trechos
+     mais similares da tabela public.documents via text-embedding-3-small.
+   - Tool 2 — despachar_emergencia (Supabase Tool): acionada condicionalmente
+     apenas em emergências com risco iminente de vida, registrando a ficha
+     triada na tabela public.ocorrencias_emergencia (SAMU 192 ou Bombeiros 193).
+4. Edit Fields1: padroniza status, session_id, response e extrai o objeto
+   despacho a partir de intermediateSteps.
+5. Respond to Webhook: retorna o JSON HTTP 200 ao consumidor.
+===============================================================================

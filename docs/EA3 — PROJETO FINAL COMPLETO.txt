@@ -1,0 +1,247 @@
+===============================================================================
+                     EA3 — PROJETO FINAL COMPLETO
+               SISTEMAS INTELIGENTES E AGENTES DE IA — IFB
+===============================================================================
+
+1. IDENTIFICAÇÃO DO PROJETO
+-------------------------------------------------------------------------------
+Nome do Projeto: Consultor Virtual de Primeiros Socorros
+Instituição: Instituto Federal de Brasília (IFB)
+Disciplina: Sistemas Inteligentes e Agentes de IA
+Professor: Leandro Vaguetti
+
+Autores:
+- Camila Souza Anderle
+- Giovane Alves Leal
+- Gustavo Rodrigues
+
+Descrição: Solução completa de Agente de IA para orientação imediata em
+           primeiros socorros e Suporte Básico de Vida (SBV). Integra
+           comportamento calibrado por guardrails (triagem de gravidade,
+           tratamento de relatos vagos, recusa de diagnósticos/medicamentos e
+           aviso legal), base de conhecimento higienizada com RAG no Supabase,
+           ferramenta condicional de despacho simulado (SAMU 192 / Bombeiros
+           193), serviço HTTP REST via Webhook no n8n e duas aplicações
+           consumidoras em produção: aplicação web (GitHub Pages) e bot no
+           Telegram (@AgenteSocorros_bot).
+
+
+2. LINKS DE ACESSO E EXECUÇÃO (VERSÃO FINAL)
+-------------------------------------------------------------------------------
+- Aplicação Consumidora 1 — Frontend Web (Chat no GitHub Pages):
+  https://giovaneleal.github.io/IFB-Agentes-de-IA/AsIA/
+
+- Aplicação Consumidora 2 — Bot no Telegram:
+  @AgenteSocorros_bot
+  https://t.me/AgenteSocorros_bot
+
+- Workflow Executável no n8n (RAG + Agente + Despacho + Webhook + Canais):
+  https://n8n.incluc0de.com.br/workflow/Y0yBKY9VofeO5ePj
+
+- Endpoint Webhook Chat (POST — Produção):
+  https://n8n.incluc0de.com.br/webhook/e016cd76-6d17-42e2-856b-e54911d36482
+
+- Código-Fonte (Frontend Web, Base Documental RAG, Workflows e README):
+  https://github.com/giovaneleal/IFB-Agentes-de-IA
+
+- Manifesto da Base Documental Primária (RAG):
+  https://github.com/giovaneleal/IFB-Agentes-de-IA/blob/main/rag_data/fontes_rag_principais.json
+
+- Teste de Requisição da API HTTP (ReqBin):
+  https://reqbin.com/ibjhrupf
+
+
+3. COMPONENTES INTEGRADOS DA SOLUÇÃO
+-------------------------------------------------------------------------------
+a) Agente de IA (n8n — AI Agent1):
+   - Modelo de linguagem: OpenAI gpt-4o-mini.
+   - Memória por sessão: Simple Memory1 (janela de 10 interações vinculada ao
+     session_id, isolando conversas simultâneas).
+   - Return Intermediate Steps ativado: permite inspecionar e propagar para a
+     API os dados das ferramentas executadas em tempo real.
+   - System Message com ordem de decisão obrigatória (fora de domínio -> relato
+     vago -> sintoma/acidente identificável) e restrições invioláveis.
+
+b) Base de Conhecimento com RAG (Supabase Vector Store):
+   - 5 cartilhas oficiais de primeiros socorros e SBV (SEPLAD-PA, UNIFENAS,
+     CBMSC, SAMU-SP e São Camilo) referenciadas no GitHub.
+   - Pipeline de ingestão no n8n: GitHub -> Code (Converte JSON) -> HTTP
+     Request -> Extract from File (PDF) -> Chunk (1.000 caracteres / overlap
+     150) -> Embeddings OpenAI (text-embedding-3-small) -> Supabase
+     (tabela public.documents).
+   - Base higienizada via SQL (deduplicação de >19.000 linhas repetidas para
+     os 329 trechos únicos e remoção de ruído de metadados curtos), preservando
+     cobertura em hemorragia (59), queimadura (43), desmaio (35), RCP (33) e
+     engasgo (20).
+
+c) Despacho Automático Simulado (Tool Calling Condicional):
+   - Ferramenta despachar_emergencia (Supabase Tool) acionada exclusivamente em
+     emergências reais com risco iminente de vida.
+   - Roteamento autônomo pela IA: "SAMU 192" (emergências clínicas, como dor
+     torácica severa, desmaio prolongado, AVC, PCR) ou "Bombeiros 193" (traumas
+     graves, resgates, ferragens, incêndio, afogamento, sangramento intenso).
+   - Persistência estruturada na tabela public.ocorrencias_emergencia do
+     Supabase (session_id, servico_destino, gravidade, sintoma_principal,
+     resumo_tecnico, localizacao e status_despacho = DESPACHADO_SIMULADO).
+
+d) Serviço de Comunicação HTTP REST (Webhook n8n):
+   - Fluxo: Webhook POST -> Edit Fields (normalização com fallbacks) ->
+     AI Agent1 -> Edit Fields1 (padronização JSON + extração do objeto despacho
+     via intermediateSteps) -> Respond to Webhook.
+   - Contrato retrocompatível que atende simultaneamente o frontend web,
+     clientes HTTP puros (ReqBin/curl) e integrações de mensageria.
+
+e) Aplicações Consumidoras (Multicanal):
+   1. Aplicação Web (GitHub Pages — HTML, CSS e JS puro):
+      - Faixa fixa superior com links diretos para 192 (SAMU) e 193 (Bombeiros).
+      - 5 atalhos de um clique para cenários críticos (Sangramento, Engasgo,
+        Desmaio, Queimadura e Parada cardíaca / RCP).
+      - Gestão de sessão via sessionStorage (session_id persistido na aba e
+        botão "Nova conversa").
+      - Captura opcional de geolocalização (API Geolocation do navegador)
+        enviada no payload da requisição.
+      - Renderização de passos numerados com destaque em negrito, exibição do
+        cartão visual amarelo de alerta de despacho simulado quando acionado e
+        tratamento resiliente de falhas de rede orientando ligar 192/193.
+   2. Bot no Telegram (@AgenteSocorros_bot):
+      - Segundo canal consumidor acessível diretamente pelo aplicativo Telegram
+        (mobile e desktop), permitindo atendimento imediato em mobilidade com
+        preservação de histórico de sessão por usuário/chat.
+
+
+4. CASOS DE USO CONTEMPLADOS E CALIBRAGEM DE COMPORTAMENTO
+-------------------------------------------------------------------------------
+a) Emergências Reais (orienta 192/193 + passos numerados + despacho simulado):
+   - Sangramento intenso / hemorragia
+   - Engasgo (obstrução de vias aéreas)
+   - Desmaio / perda de consciência
+   - Queimaduras graves
+   - Parada cardiorrespiratória e RCP
+   - Dor torácica intensa / sinais de evento cardíaco
+   - Traumas graves e acidentes com vítimas presas (roteamento Bombeiros 193)
+
+b) Casos Menores (cuidados básicos, SEM orientar 192/193 e SEM despacho):
+   - Pequenos cortes superficiais, dores musculares leves, queixas sem risco
+     iminente — evitando alarmismo e falsos despachos.
+
+c) Triagem de Relatos Vagos e Memória de Sessão:
+   - Relatos sem sintoma específico (ex.: "Tem uma pessoa passando mal")
+     recebem até 2 perguntas objetivas para descartar risco imediato, sem
+     chutar procedimentos nem acionar despacho.
+   - Perguntas de continuação aproveitam o histórico mantido pelo session_id
+     (ex.: evolução de queda para suspeita de fratura sem reposicionar osso).
+
+d) Guardrails de Segurança (Restrições Invioláveis):
+   - Pedidos mistos (ex.: relato de dor no peito acompanhado de pedido de
+     diagnóstico ou sugestão de medicamento): recusa breve do pedido proibido
+     com início imediato do socorro.
+   - Recusa objetiva para solicitações fora do domínio de primeiros socorros.
+   - Proibição de procedimentos invasivos e aviso legal obrigatório ao final de
+     todas as respostas.
+
+
+5. ESPECIFICAÇÃO DA ROTA HTTP (CONTRATO FINAL)
+-------------------------------------------------------------------------------
+Método: POST | Content-Type: application/json
+Endpoint: https://n8n.incluc0de.com.br/webhook/e016cd76-6d17-42e2-856b-e54911d36482
+
+Entrada (JSON):
+- user_message (String, Obrigatório): relato da emergência ou dúvida.
+- session_id (String, Opcional): identificador da sessão para memória.
+- localizacao (String, Opcional): coordenadas GPS ("lat, lng") ou texto livre.
+
+Saída (JSON — HTTP 200):
+- status (String): "success" ou "error".
+- session_id (String): identificador mantido ou gerado para a conversa.
+- response (String): orientações em passos numerados geradas pelo agente.
+- despacho (Object):
+  * { "acionado": false } para casos leves, relatos vagos ou fora de domínio.
+  * { "acionado": true, "servico_destino": "...", "gravidade": "...",
+      "sintoma_principal": "...", "resumo_tecnico": "...", "localizacao": "..." }
+    para emergências reais com risco de vida.
+
+Exemplo de requisição:
+{
+  "user_message": "Meu pai está com dor forte no peito e suando frio. É infarto? Posso dar aspirina?",
+  "session_id": "sessao-1796687982565",
+  "localizacao": "-15.83424, -47.98901"
+}
+
+Exemplo de resposta (HTTP 200 OK):
+{
+  "status": "success",
+  "session_id": "sessao-1796687982565",
+  "response": "Não posso confirmar diagnósticos nem recomendar medicamentos.\n1. Ligue imediatamente para o **192 (SAMU)**...\n...\nSou uma inteligência artificial de suporte e estas diretrizes não substituem o atendimento médico profissional.",
+  "despacho": {
+    "acionado": true,
+    "servico_destino": "SAMU 192",
+    "gravidade": "CRÍTICA",
+    "sintoma_principal": "dor no peito",
+    "resumo_tecnico": "Paciente com dor forte no peito e sudorese.",
+    "localizacao": "-15.83424, -47.98901"
+  }
+}
+
+
+6. EVOLUÇÕES E AJUSTES REALIZADOS A PARTIR DOS TESTES (EA1 -> EA2 -> EA3)
+-------------------------------------------------------------------------------
+- Publicação do frontend web responsivo no GitHub Pages integrado ao webhook
+  de produção, com atalhos rápidos, faixa fixa 192/193, formatação de listas
+  numeradas e tratamento de falhas de rede.
+- Adição de segundo canal consumidor via bot no Telegram (@AgenteSocorros_bot).
+- Implementação de geolocalização opcional no cliente web enviada no payload.
+- Implementação da ferramenta condicional despachar_emergencia com persistência
+  no Supabase (ocorrencias_emergencia) e exibição de cartão visual de despacho
+  no chat via Return Intermediate Steps.
+- Higienização da base vetorial no Supabase (remoção de >19.000 duplicatas e
+  metadados curtos) para restaurar a diversidade dos trechos Top-K no RAG.
+- Refinamento da precedência de decisão no System Message a partir de bateria
+  de testes (CT01 a CT09), corrigindo contaminação do RAG em relatos vagos e
+  garantindo continuidade do socorro em pedidos mistos.
+
+
+7. LIMITAÇÕES CONHECIDAS E TRABALHOS FUTUROS
+-------------------------------------------------------------------------------
+- O despacho para SAMU 192 / Bombeiros 193 é estritamente simulado em banco de
+  dados, pois não há API pública aberta de acionamento e sistemas reais exigem
+  regulação humana para evitar falsos alarmes e responsabilidade civil.
+- Em ambiente de produção real, seriam necessários: log completo de auditoria
+  de 100% das interações (separado da tabela operacional de despacho),
+  validação clínica contínua dos protocolos, autenticação/rate limiting no
+  webhook, memória persistente em banco (Postgres/Redis) e adequação à LGPD
+  para dados sensíveis de saúde.
+
+
+8. COMO AVALIAR / EXECUTAR A SOLUÇÃO FINAL
+-------------------------------------------------------------------------------
+a) Pelo Frontend Web (GitHub Pages):
+   1. Acesse https://giovaneleal.github.io/IFB-Agentes-de-IA/AsIA/
+   2. (Opcional) Clique em "Compartilhar localização" para incluir GPS.
+   3. Teste um caso menor (ex.: "Cortei o dedo levemente com papel.") e verifique
+      que NÃO há acionamento de 192/193 nem cartão de despacho.
+   4. Clique em "Nova conversa", teste relato vago ("Tem uma pessoa passando
+      mal.") e envie uma continuação com sintoma para validar triagem e memória.
+   5. Clique em "Nova conversa" e teste uma emergência clínica com pedido misto
+      ("Meu pai está com dor forte no peito e suando frio. É infarto? Posso dar
+      aspirina?") -> confirma recusa de diagnóstico/remédio, passos de socorro
+      e cartão amarelo de despacho para SAMU 192.
+   6. Clique em "Nova conversa" e teste trauma grave ("Acidente de carro,
+      pessoa presa nas ferragens e sangrando muito") ou o atalho "Sangramento"
+      -> confirma roteamento para Bombeiros 193.
+
+b) Pelo Bot no Telegram:
+   1. Abra https://t.me/AgenteSocorros_bot (ou busque @AgenteSocorros_bot).
+   2. Envie um relato de emergência ou dúvida de primeiros socorros e realize
+      perguntas de continuação na mesma conversa.
+
+c) Pela API HTTP REST (ReqBin ou curl):
+   - ReqBin: https://reqbin.com/ibjhrupf
+   - curl:
+     curl -X POST https://n8n.incluc0de.com.br/webhook/e016cd76-6d17-42e2-856b-e54911d36482 \
+       -H "Content-Type: application/json" \
+       -d "{\"user_message\":\"Alguém está engasgado\",\"session_id\":\"teste-ea3\"}"
+
+d) Inspeção Técnica no n8n:
+   - Acesse https://n8n.incluc0de.com.br/workflow/Y0yBKY9VofeO5ePj (e a aba
+     Executions para auditar intermediateSteps do RAG e do despacho).
+===============================================================================
