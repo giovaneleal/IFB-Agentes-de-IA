@@ -1,4 +1,4 @@
-const WEBHOOK_URL = "[https://n8n.incluc0de.com.br/webhook/e016cd76-6d17-42e2-856b-e54911d36482](https://n8n.incluc0de.com.br/webhook/e016cd76-6d17-42e2-856b-e54911d36482)";
+const WEBHOOK_URL = "https://n8n.incluc0de.com.br/webhook/e016cd76-6d17-42e2-856b-e54911d36482";
 const TIMEOUT_MS = 35000;
 const PLACEHOLDER_PADRAO = "Descreva a situação ou sua dúvida...";
 
