@@ -23,26 +23,26 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  padding: 24px 16px 14px;
+  gap: 14px;
+  padding: 16px 16px 10px;
 }
 
 .logo {
-  width: 60px;
-  height: 60px;
+  width: 52px;
+  height: 52px;
   flex-shrink: 0;
   border-radius: 50%;
   background: #c62828;
   color: #fff;
-  font-size: 38px;
+  font-size: 32px;
   display: grid;
   place-items: center;
 }
 
-.topo h1 { margin: 0; font-size: 32px; color: #8e0000; line-height: 1.15; }
-.topo p { margin: 2px 0 0; color: #555; font-size: 15px; }
+.topo h1 { margin: 0; font-size: 28px; color: #8e0000; line-height: 1.15; }
+.topo p { margin: 2px 0 0; color: #555; font-size: 14px; }
 
-.chat { max-width: 680px; margin: 0 auto; padding: 0 16px; }
+.chat { max-width: 720px; margin: 0 auto; padding: 0 16px; }
 
 .chat-box {
   background: #fff;
@@ -58,14 +58,14 @@ body {
   text-align: center;
   font-weight: 600;
   font-size: 14px;
-  padding: 9px 12px;
+  padding: 8px 12px;
 }
 
 .mensagens {
   position: relative;
   background: #fff;
-  height: clamp(240px, 48vh, 520px);
-  height: clamp(240px, 48dvh, 520px);
+  height: clamp(260px, calc(100vh - 290px), 700px);
+  height: clamp(260px, calc(100dvh - 290px), 700px);
   overflow-y: auto;
   scroll-behavior: smooth;
   padding: 16px;
@@ -75,7 +75,7 @@ body {
 }
 
 .msg {
-  max-width: 86%;
+  max-width: 88%;
   padding: 12px 16px;
   border-radius: 16px;
   line-height: 1.5;
@@ -213,21 +213,56 @@ body {
   font-weight: 600;
 }
 
+.testes-avaliacao {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #555;
+}
+.testes-avaliacao summary {
+  cursor: pointer;
+  user-select: none;
+  color: #666;
+  padding: 2px 0;
+}
+.testes-avaliacao summary:hover { color: #8e0000; }
+
+.testes-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.testes-lista button {
+  border: 1px dashed #888;
+  background: #fff;
+  color: #333;
+  border-radius: 14px;
+  padding: 5px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.testes-lista button:hover:not(:disabled) { border-color: #c62828; color: #8e0000; }
+.testes-lista button:disabled { opacity: 0.5; cursor: wait; }
+
 footer {
   text-align: center;
   font-size: 12px;
   color: #666;
   line-height: 1.5;
-  padding: 18px 16px 24px;
+  padding: 16px 16px 22px;
 }
 footer a { color: #8e0000; }
 
 @media (max-width: 520px) {
   .topo { gap: 12px; padding: 14px 14px 10px; }
-  .logo { width: 46px; height: 46px; font-size: 28px; }
+  .logo { width: 44px; height: 44px; font-size: 26px; }
   .topo h1 { font-size: 22px; }
   .topo p { font-size: 13px; }
-  .mensagens { height: 50vh; height: 50dvh; }
+  .mensagens {
+    height: clamp(240px, 52vh, 460px);
+    height: clamp(240px, 52dvh, 460px);
+  }
   .msg { max-width: 92%; font-size: 14.5px; }
   .entrada button { width: 60px; }
 }
@@ -237,6 +272,8 @@ footer a { color: #8e0000; }
   .logo { width: 40px; height: 40px; font-size: 24px; }
   .topo h1 { font-size: 20px; }
   .topo p { display: none; }
-  .mensagens { height: clamp(180px, 44dvh, 300px); }
+  .mensagens {
+    height: clamp(180px, 46vh, 300px);
+    height: clamp(180px, 46dvh, 300px);
+  }
 }
-

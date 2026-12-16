@@ -8,8 +8,9 @@ const texto = document.getElementById("texto");
 const enviar = document.getElementById("enviar");
 const btnLoc = document.getElementById("btn-loc");
 const botoesAtalho = document.querySelectorAll("#atalhos button");
+const botoesTeste = document.querySelectorAll("#testes-lista button");
 
-// Sessão: mantém o histórico do agente (Simple Memory no n8n) enquanto a aba estiver aberta
+// Simple Memory do n8n na aba aberta agr
 function obterSessao(nova) {
   let id = null;
   try { if (!nova) id = sessionStorage.getItem("session_id"); } catch (e) {}
@@ -53,6 +54,7 @@ if (btnLoc) {
 function definirCarregando(ativo) {
   enviar.disabled = ativo;
   botoesAtalho.forEach((b) => { b.disabled = ativo; });
+  botoesTeste.forEach((b) => { b.disabled = ativo; });
 }
 
 function escapar(s) {
@@ -62,7 +64,7 @@ function escapar(s) {
     .replace(/>/g, "&gt;");
 }
 
-// coverte o texto do agente (**negrito** do md, listas e telefones) em HTML certinho
+// Coverte o texto do agente (**negrito** do md, listas e tel) em HTML seguro
 function formatar(txt) {
   const linhas = escapar(txt)
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
@@ -111,6 +113,17 @@ function boasVindas() {
       "Descreva a situação (ex.: sangramento, engasgo, desmaio, queimadura) ou escolha um atalho abaixo.<br><br>" +
       '<strong>Em caso de emergência, ligue imediatamente para <a class="tel-link" href="tel:192">192 (SAMU)</a> ou <a class="tel-link" href="tel:193">193 (Bombeiros)</a>.</strong>'
   );
+}
+
+function reiniciarConversa() {
+  requisicaoAtual++;
+  if (controladorAtual) {
+    controladorAtual.abort();
+    controladorAtual = null;
+  }
+  definirCarregando(false);
+  sessionId = obterSessao(true);
+  boasVindas();
 }
 
 async function perguntar(msg) {
@@ -166,7 +179,6 @@ async function perguntar(msg) {
       top: Math.max(0, alvoScroll.offsetTop - 12),
       behavior: "smooth"
     });
-
   } catch (e) {
     if (reqId !== requisicaoAtual) return;
     const motivo = e.name === "AbortError" ? "tempo limite excedido" : e.message;
@@ -200,15 +212,16 @@ botoesAtalho.forEach((b) =>
   })
 );
 
+botoesTeste.forEach((b) =>
+  b.addEventListener("click", () => {
+    if (enviar.disabled) return;
+    reiniciarConversa();
+    perguntar(b.dataset.msg);
+  })
+);
+
 document.getElementById("nova").addEventListener("click", () => {
-  requisicaoAtual++;
-  if (controladorAtual) {
-    controladorAtual.abort();
-    controladorAtual = null;
-  }
-  definirCarregando(false);
-  sessionId = obterSessao(true);
-  boasVindas();
+  reiniciarConversa();
   texto.focus();
 });
 
