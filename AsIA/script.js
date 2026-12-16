@@ -5,8 +5,8 @@ const form = document.getElementById("form");
 const texto = document.getElementById("texto");
 const enviar = document.getElementById("enviar");
 const btnLoc = document.getElementById("btn-loc");
+const botoesAtalho = document.querySelectorAll("#atalhos button");
 
-// Sessão: mantém o histórico do agente (Simple Memory no n8n) enquanto a aba estiver aberta
 function obterSessao(nova) {
   let id = null;
   try { if (!nova) id = sessionStorage.getItem("session_id"); } catch (e) {}
@@ -35,12 +35,18 @@ if (btnLoc) {
         btnLoc.classList.add("ativa");
       },
       () => {
-        localizacaoAtual = "Permissão negada";
+        localizacaoAtual = "Não informada";
         btnLoc.textContent = "📍 Permissão negada (opcional)";
+        btnLoc.classList.remove("ativa");
       },
       { timeout: 8000 }
     );
   });
+}
+
+function definirCarregando(ativo) {
+  enviar.disabled = ativo;
+  botoesAtalho.forEach((b) => { b.disabled = ativo; });
 }
 
 function escapar(s) {
@@ -93,7 +99,7 @@ function boasVindas() {
 async function perguntar(msg) {
   adicionar("user", escapar(msg));
   const aguardando = adicionar("bot digitando", "Analisando a situação...");
-  enviar.disabled = true;
+  definirCarregando(true);
   try {
     const r = await fetch(WEBHOOK_URL, {
       method: "POST",
@@ -126,7 +132,7 @@ async function perguntar(msg) {
       escapar(e.message) +
       "). <strong>Se for uma emergência, ligue 192 ou 193.</strong>";
   } finally {
-    enviar.disabled = false;
+    definirCarregando(false);
     mensagens.scrollTop = mensagens.scrollHeight;
     texto.focus();
   }
@@ -140,7 +146,7 @@ form.addEventListener("submit", (ev) => {
   perguntar(msg);
 });
 
-document.querySelectorAll("#atalhos button").forEach((b) =>
+botoesAtalho.forEach((b) =>
   b.addEventListener("click", () => {
     if (!enviar.disabled) perguntar(b.dataset.msg);
   })
