@@ -1,12 +1,15 @@
 const WEBHOOK_URL = "https://n8n.incluc0de.com.br/webhook/e016cd76-6d17-42e2-856b-e54911d36482";
+const TIMEOUT_MS = 35000;
 
 const mensagens = document.getElementById("mensagens");
+const atalhos = document.getElementById("atalhos");
 const form = document.getElementById("form");
 const texto = document.getElementById("texto");
 const enviar = document.getElementById("enviar");
 const btnLoc = document.getElementById("btn-loc");
 const botoesAtalho = document.querySelectorAll("#atalhos button");
 
+// Sessão: mantém o histórico do agente (Simple Memory no n8n) enquanto a aba estiver aberta
 function obterSessao(nova) {
   let id = null;
   try { if (!nova) id = sessionStorage.getItem("session_id"); } catch (e) {}
@@ -16,8 +19,11 @@ function obterSessao(nova) {
   }
   return id;
 }
+
 let sessionId = obterSessao(false);
 let localizacaoAtual = "Não informada";
+let requisicaoAtual = 0;
+let controladorAtual = null;
 
 if (btnLoc) {
   btnLoc.addEventListener("click", () => {
@@ -36,7 +42,7 @@ if (btnLoc) {
       },
       () => {
         localizacaoAtual = "Não informada";
-        btnLoc.textContent = "📍 Permissão negada (opcional)";
+        btnLoc.textContent = "📍 Localização não autorizada (opcional)";
         btnLoc.classList.remove("ativa");
       },
       { timeout: 8000 }
@@ -56,12 +62,17 @@ function escapar(s) {
     .replace(/>/g, "&gt;");
 }
 
-// Converte o texto do agente (markdown simples: **negrito**, listas) em HTML seguro
+// coverte o texto do agente (**negrito** do md, listas e telefones) em HTML certinho
 function formatar(txt) {
-  const linhas = escapar(txt).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").split("\n");
+  const linhas = escapar(txt)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\b(192|193)\b/g, '<a class="tel-link" href="tel:$1">$1</a>')
+    .split("\n");
+
   let html = "", lista = null;
   for (const l of linhas) {
-    const num = l.match(/^\s*(\d+)[.)]\s+(.*)/), bul = l.match(/^\s*[-*•]\s+(.*)/);
+    const num = l.match(/^\s*(\d+)[.)]\s+(.*)/);
+    const bul = l.match(/^\s*[-*•]\s+(.*)/);
     const tipo = num ? "ol" : bul ? "ul" : null;
     if (tipo !== lista) {
       if (lista) html += "</" + lista + ">";
@@ -77,10 +88,15 @@ function formatar(txt) {
   return html;
 }
 
-function adicionar(classe, html) {
+function criarElementoMsg(classe, html) {
   const div = document.createElement("div");
   div.className = "msg " + classe;
   div.innerHTML = html;
+  return div;
+}
+
+function adicionar(classe, html) {
+  const div = criarElementoMsg(classe, html);
   mensagens.appendChild(div);
   mensagens.scrollTop = mensagens.scrollHeight;
   return div;
@@ -88,22 +104,31 @@ function adicionar(classe, html) {
 
 function boasVindas() {
   mensagens.innerHTML = "";
+  if (atalhos) atalhos.classList.remove("oculto");
   adicionar(
     "bot",
     "Olá! 👋 Sou o <strong>Consultor Virtual de Primeiros Socorros</strong> 🚑, e estou aqui para orientar você em <strong>primeiros socorros e Suporte Básico de Vida</strong>. " +
-      "Descreva a situação (ex.: sangramento, engasgo, desmaio, queimadura) e eu oriento você passo a passo.<br><br>" +
-      "<strong>Em caso de emergência, ligue imediatamente para 192 (SAMU) ou 193 (Bombeiros).</strong>"
+      "Descreva a situação (ex.: sangramento, engasgo, desmaio, queimadura) ou escolha um atalho abaixo.<br><br>" +
+      '<strong>Em caso de emergência, ligue imediatamente para <a class="tel-link" href="tel:192">192 (SAMU)</a> ou <a class="tel-link" href="tel:193">193 (Bombeiros)</a>.</strong>'
   );
 }
 
 async function perguntar(msg) {
+  const reqId = ++requisicaoAtual;
+  if (controladorAtual) controladorAtual.abort();
+  controladorAtual = new AbortController();
+  const timeoutId = setTimeout(() => controladorAtual.abort(), TIMEOUT_MS);
+
+  if (atalhos) atalhos.classList.add("oculto");
   adicionar("user", escapar(msg));
   const aguardando = adicionar("bot digitando", "Analisando a situação...");
   definirCarregando(true);
+
   try {
     const r = await fetch(WEBHOOK_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: controladorAtual.signal,
       body: JSON.stringify({
         user_message: msg,
         session_id: sessionId,
@@ -112,29 +137,52 @@ async function perguntar(msg) {
     });
     if (!r.ok) throw new Error("HTTP " + r.status);
     const dados = await r.json();
+    if (reqId !== requisicaoAtual) return;
     if (dados.status !== "success" || !dados.response) throw new Error("resposta inválida");
-    if (dados.session_id) sessionId = dados.session_id;
+
+    if (dados.session_id) {
+      sessionId = dados.session_id;
+      try { sessionStorage.setItem("session_id", sessionId); } catch (e) {}
+    }
+
     aguardando.className = "msg bot";
     aguardando.innerHTML = formatar(dados.response);
 
+    let alvoScroll = aguardando;
     if (dados.despacho && dados.despacho.acionado) {
-      adicionar(
+      const cardDespacho = criarElementoMsg(
         "despacho",
         `🚨 <strong>Alerta encaminhado automaticamente (Simulação)</strong><br>` +
-          `<strong>Destino:</strong> ${escapar(dados.despacho.servico_destino)} · ` + `<strong>Gravidade:</strong> ${escapar(dados.despacho.gravidade)}<br>` +
-          `<strong>Resumo:</strong> ${escapar(dados.despacho.resumo_tecnico)}<br>` + `<strong>Localização:</strong> ${escapar(dados.despacho.localizacao || localizacaoAtual)}`
+          `<strong>Destino:</strong> ${escapar(dados.despacho.servico_destino)} · ` +
+          `<strong>Gravidade:</strong> ${escapar(dados.despacho.gravidade)}<br>` +
+          `<strong>Resumo:</strong> ${escapar(dados.despacho.resumo_tecnico)}<br>` +
+          `<strong>Localização:</strong> ${escapar(dados.despacho.localizacao || localizacaoAtual)}`
       );
+      mensagens.insertBefore(cardDespacho, aguardando);
+      alvoScroll = cardDespacho;
     }
+
+    mensagens.scrollTo({
+      top: Math.max(0, alvoScroll.offsetTop - 12),
+      behavior: "smooth"
+    });
+
   } catch (e) {
+    if (reqId !== requisicaoAtual) return;
+    const motivo = e.name === "AbortError" ? "tempo limite excedido" : e.message;
     aguardando.className = "msg erro";
     aguardando.innerHTML =
       "Não foi possível falar com o assistente agora (" +
-      escapar(e.message) +
-      "). <strong>Se for uma emergência, ligue 192 ou 193.</strong>";
-  } finally {
-    definirCarregando(false);
+      escapar(motivo) +
+      '). <strong>Se for uma emergência, ligue <a class="tel-link" href="tel:192">192</a> ou <a class="tel-link" href="tel:193">193</a>.</strong>';
     mensagens.scrollTop = mensagens.scrollHeight;
-    texto.focus();
+  } finally {
+    clearTimeout(timeoutId);
+    if (reqId === requisicaoAtual) {
+      controladorAtual = null;
+      definirCarregando(false);
+      texto.focus();
+    }
   }
 }
 
@@ -153,8 +201,15 @@ botoesAtalho.forEach((b) =>
 );
 
 document.getElementById("nova").addEventListener("click", () => {
+  requisicaoAtual++;
+  if (controladorAtual) {
+    controladorAtual.abort();
+    controladorAtual = null;
+  }
+  definirCarregando(false);
   sessionId = obterSessao(true);
   boasVindas();
+  texto.focus();
 });
 
 boasVindas();
