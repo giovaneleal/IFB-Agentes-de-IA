@@ -1,11 +1,13 @@
-const WEBHOOK_URL = "https://n8n.incluc0de.com.br/webhook/e016cd76-6d17-42e2-856b-e54911d36482";
+const WEBHOOK_URL = "[https://n8n.incluc0de.com.br/webhook/e016cd76-6d17-42e2-856b-e54911d36482](https://n8n.incluc0de.com.br/webhook/e016cd76-6d17-42e2-856b-e54911d36482)";
 const TIMEOUT_MS = 35000;
+const PLACEHOLDER_PADRAO = "Descreva a situação ou sua dúvida...";
 
 const mensagens = document.getElementById("mensagens");
 const atalhos = document.getElementById("atalhos");
 const form = document.getElementById("form");
 const texto = document.getElementById("texto");
 const enviar = document.getElementById("enviar");
+const btnMic = document.getElementById("btn-mic");
 const btnLoc = document.getElementById("btn-loc");
 const botoesAtalho = document.querySelectorAll("#atalhos button");
 const botoesTeste = document.querySelectorAll("#testes-lista button");
@@ -26,6 +28,140 @@ let localizacaoAtual = "Não informada";
 let requisicaoAtual = 0;
 let controladorAtual = null;
 
+// Text-to-Speech
+const suportaTTS = "speechSynthesis" in window;
+let botaoTtsAtivo = null;
+
+function pararAudio() {
+  if (suportaTTS) window.speechSynthesis.cancel();
+  if (botaoTtsAtivo) {
+    botaoTtsAtivo.textContent = "🔊 Ouvir orientações";
+    botaoTtsAtivo.classList.remove("falando");
+    botaoTtsAtivo = null;
+  }
+}
+
+function limparTextoParaFala(txt) {
+  return String(txt ?? "")
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/[#*_`>-]/g, " ")
+    .replace(/\n+/g, ". ")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+function anexarBotaoAudio(divMsg, textoBruto) {
+  if (!suportaTTS) return;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn-tts";
+  btn.textContent = "🔊 Ouvir orientações";
+  btn.setAttribute("aria-label", "Ouvir orientações em áudio");
+
+  btn.addEventListener("click", () => {
+    const mesmoBotao = botaoTtsAtivo === btn;
+    pararAudio();
+    if (mesmoBotao) return;
+
+    const fala = new SpeechSynthesisUtterance(limparTextoParaFala(textoBruto));
+    fala.lang = "pt-BR";
+    fala.rate = 1.05;
+
+    botaoTtsAtivo = btn;
+    btn.textContent = "⏹️ Parar áudio";
+    btn.classList.add("falando");
+
+    fala.onend = () => { if (botaoTtsAtivo === btn) pararAudio(); };
+    fala.onerror = () => { if (botaoTtsAtivo === btn) pararAudio(); };
+
+    window.speechSynthesis.speak(fala);
+  });
+
+  divMsg.appendChild(btn);
+}
+
+// Entrada por Voz (Web Speech API)
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let reconhecimento = null;
+let ouvindo = false;
+
+function finalizarEstadoMic(msgPlaceholder) {
+  ouvindo = false;
+  if (btnMic) {
+    btnMic.classList.remove("ouvindo");
+    btnMic.setAttribute("aria-pressed", "false");
+    btnMic.title = "Falar situação por voz";
+  }
+  texto.placeholder = msgPlaceholder || PLACEHOLDER_PADRAO;
+  if (msgPlaceholder) {
+    setTimeout(() => {
+      if (!ouvindo) texto.placeholder = PLACEHOLDER_PADRAO;
+    }, 3000);
+  }
+}
+
+if (btnMic) {
+  if (!SpeechRecognition) {
+    btnMic.classList.add("oculto");
+  } else {
+    reconhecimento = new SpeechRecognition();
+    reconhecimento.lang = "pt-BR";
+    reconhecimento.continuous = false;
+    reconhecimento.interimResults = true;
+    reconhecimento.maxAlternatives = 1;
+
+    let transcricaoFinal = "";
+
+    reconhecimento.onstart = () => {
+      pararAudio();
+      ouvindo = true;
+      transcricaoFinal = "";
+      btnMic.classList.add("ouvindo");
+      btnMic.setAttribute("aria-pressed", "true");
+      btnMic.title = "Parar gravação";
+      texto.placeholder = "Ouvindo... descreva a situação...";
+    };
+
+    reconhecimento.onresult = (ev) => {
+      let parcial = "";
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const trecho = ev.results[i][0].transcript;
+        if (ev.results[i].isFinal) transcricaoFinal += trecho;
+        else parcial += trecho;
+      }
+      texto.value = (transcricaoFinal || parcial).trim();
+    };
+
+    reconhecimento.onerror = (ev) => {
+      const aviso = ev.error === "not-allowed"
+        ? "Permissão de microfone negada"
+        : "Não foi possível captar o áudio";
+      finalizarEstadoMic(aviso);
+    };
+
+    reconhecimento.onend = () => {
+      const pronta = transcricaoFinal.trim();
+      finalizarEstadoMic();
+      if (pronta && !enviar.disabled) {
+        texto.value = "";
+        perguntar(pronta);
+      } else if (texto.value.trim()) {
+        texto.focus();
+      }
+    };
+
+    btnMic.addEventListener("click", () => {
+      if (enviar.disabled) return;
+      if (ouvindo) {
+        reconhecimento.stop();
+      } else {
+        try { reconhecimento.start(); } catch (e) {}
+      }
+    });
+  }
+}
+
+//  Geolocalização Opcional
 if (btnLoc) {
   btnLoc.addEventListener("click", () => {
     if (!navigator.geolocation) {
@@ -53,6 +189,7 @@ if (btnLoc) {
 
 function definirCarregando(ativo) {
   enviar.disabled = ativo;
+  if (btnMic) btnMic.disabled = ativo;
   botoesAtalho.forEach((b) => { b.disabled = ativo; });
   botoesTeste.forEach((b) => { b.disabled = ativo; });
 }
@@ -64,7 +201,7 @@ function escapar(s) {
     .replace(/>/g, "&gt;");
 }
 
-// Coverte o texto do agente (**negrito** do md, listas e tel) em HTML seguro
+// Converte o texto do agente (**negrito** do md, listas e telefones) em HTML seguro
 function formatar(txt) {
   const linhas = escapar(txt)
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
@@ -105,17 +242,24 @@ function adicionar(classe, html) {
 }
 
 function boasVindas() {
+  pararAudio();
   mensagens.innerHTML = "";
   if (atalhos) atalhos.classList.remove("oculto");
-  adicionar(
+  const msgInicial = adicionar(
     "bot",
     "Olá! 👋 Sou o <strong>Consultor Virtual de Primeiros Socorros</strong> 🚑, e estou aqui para orientar você em <strong>primeiros socorros e Suporte Básico de Vida</strong>. " +
-      "Descreva a situação (ex.: sangramento, engasgo, desmaio, queimadura) ou escolha um atalho abaixo.<br><br>" +
+      "Descreva ou dite a situação (ex.: sangramento, engasgo, desmaio, queimadura) ou escolha um atalho abaixo.<br><br>" +
       '<strong>Em caso de emergência, ligue imediatamente para <a class="tel-link" href="tel:192">192 (SAMU)</a> ou <a class="tel-link" href="tel:193">193 (Bombeiros)</a>.</strong>'
+  );
+  anexarBotaoAudio(
+    msgInicial,
+    "Olá! Sou o Consultor Virtual de Primeiros Socorros. Descreva ou dite a situação e eu oriento você passo a passo. Em caso de emergência, ligue imediatamente para 192 ou 193."
   );
 }
 
 function reiniciarConversa() {
+  pararAudio();
+  if (ouvindo && reconhecimento) reconhecimento.stop();
   requisicaoAtual++;
   if (controladorAtual) {
     controladorAtual.abort();
@@ -127,6 +271,9 @@ function reiniciarConversa() {
 }
 
 async function perguntar(msg) {
+  pararAudio();
+  if (ouvindo && reconhecimento) reconhecimento.stop();
+
   const reqId = ++requisicaoAtual;
   if (controladorAtual) controladorAtual.abort();
   controladorAtual = new AbortController();
@@ -160,6 +307,7 @@ async function perguntar(msg) {
 
     aguardando.className = "msg bot";
     aguardando.innerHTML = formatar(dados.response);
+    anexarBotaoAudio(aguardando, dados.response);
 
     let alvoScroll = aguardando;
     if (dados.despacho && dados.despacho.acionado) {
